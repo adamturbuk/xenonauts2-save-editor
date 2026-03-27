@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react'
-import { BrowserSaveContext, loadSaveFile, downloadSave } from './browserSave'
+import { BrowserSaveContext, loadSaveFile, downloadSave, downloadLog } from './browserSave'
 import { UploadPage }   from './pages/UploadPage'
 import { SoldiersPage } from './pages/SoldiersPage'
 import { EconomyPage }  from './pages/EconomyPage'
@@ -32,6 +32,11 @@ export default function App() {
     setDirty(false)
   }, [ctx])
 
+  const handleDownloadLog = useCallback(() => {
+    if (!ctx) return
+    downloadLog(ctx)
+  }, [ctx])
+
   const handleNewFile = useCallback(() => {
     setCtx(null)
     setDirty(false)
@@ -59,6 +64,7 @@ export default function App() {
         <span className="filename">{ctx.filename}</span>
         <div className="header-actions">
           <button className="btn btn-secondary" onClick={handleNewFile}>Open other</button>
+          <button className="btn btn-secondary" onClick={handleDownloadLog} title="Download entity extraction log">Log</button>
           <button
             className="btn btn-primary"
             onClick={handleDownload}

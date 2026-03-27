@@ -6,8 +6,8 @@ import * as pako from 'pako'
 import { parseWorldData }     from '../parser/FsDataParser'
 import { serializeWorldData } from '../parser/FsDataSerializer'
 import { WorldData }          from '../parser/types'
-import { extractSoldiers, EditableSoldier } from '../editor/SoldierExtractor'
-import { extractEconomy, EconomyData }      from '../editor/EconomyExtractor'
+import { extractSoldiersWithLog, EditableSoldier, ExtractionLog } from '../editor/SoldierExtractor'
+import { extractEconomy, EconomyData }                            from '../editor/EconomyExtractor'
 
 export interface BrowserSaveContext {
   filename: string
@@ -15,6 +15,7 @@ export interface BrowserSaveContext {
   world:    WorldData                   // parsed FsData tree (mutable in-place)
   soldiers: EditableSoldier[]
   economy:  EconomyData
+  log:      ExtractionLog
 }
 
 /** Load and parse a .json save file from a browser File object. */
@@ -30,11 +31,22 @@ export async function loadSaveFile(file: File): Promise<BrowserSaveContext> {
   const compressed = base64ToBytes(worldDataB64)
   const binary     = Buffer.from(pako.inflate(compressed))
 
-  const world   = parseWorldData(binary)
-  const soldiers = extractSoldiers(world as any)
-  const economy  = extractEconomy(world as any)
+  const world                = parseWorldData(binary)
+  const { soldiers, log }   = extractSoldiersWithLog(world as any)
+  const economy              = extractEconomy(world as any)
 
-  return { filename: file.name, json, world, soldiers, economy }
+  return { filename: file.name, json, world, soldiers, economy, log }
+}
+
+/** Download the extraction log as a .txt file. */
+export function downloadLog(ctx: BrowserSaveContext): void {
+  const text = ctx.log.lines.join('\n')
+  const blob = new Blob([text], { type: 'text/plain' })
+  const url  = URL.createObjectURL(blob)
+  const name = ctx.filename.replace(/\.json$/i, '_entities.txt')
+  const a    = document.createElement('a')
+  a.href = url; a.download = name; a.click()
+  URL.revokeObjectURL(url)
 }
 
 /**
