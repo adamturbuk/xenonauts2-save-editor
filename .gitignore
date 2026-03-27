@@ -1,0 +1,22 @@
+node_modules/
+dist/
+dist-ui/
+
+# Personal game save files — do not commit
+user_test*.json
+katonak*.md
+
+# Old exploration scripts
+explore*.js
+explore_binary.js
+
+# All root-level src/ scripts are one-off debug/exploration files.
+# Real source lives in src/parser/, src/editor/, src/ui/, src/tests/
+src/*.ts
+
+# Claude Code session data
+.claude/
+
+# Misc
+*.log
+.DS_Store
